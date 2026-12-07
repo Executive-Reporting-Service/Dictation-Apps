@@ -52,7 +52,9 @@ class Profile:
 class Settings:
     model: str = ""                 # bark variant folder name; "" = best installed
     device: str = "auto"            # auto | cuda | cpu
-    llm_model: str = ""             # "" = pick from hardware
+    llm_model: str = ""             # office/precise writing model; "" = pick from hardware
+    llm_creative: str = ""          # creative writing model; "" = pick from hardware
+    humanize: bool = True           # "make it sound human" on writing modes
     hotkey: str = "<ctrl>+<alt>+<space>"
     hold_to_talk: bool = True
     mode: str = "dictate"
@@ -69,7 +71,7 @@ class Settings:
         s = cls(glossary=profile.default_glossary)
         if p.exists():
             try:
-                data = json.loads(p.read_text(encoding="utf-8"))
+                data = json.loads(p.read_text(encoding="utf-8-sig"))  # tolerate a BOM from PowerShell
                 for k, v in data.items():
                     if k in cls.__dataclass_fields__:
                         setattr(s, k, v)

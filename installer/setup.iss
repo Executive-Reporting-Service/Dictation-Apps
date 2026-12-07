@@ -90,7 +90,8 @@ var
   CpuName, GpuNames, NpuName: String;
   HasCuda: Boolean;
   RecIdx: Integer;
-  RecWhy, LlmModel: String;
+  RecWhy, LlmOffice, LlmCreative: String;
+  LlmMB: Integer;
   { pages }
   HwPage, ModelPage, AsstPage: TWizardPage;
   ModelList: TNewCheckListBox;
@@ -192,9 +193,14 @@ begin
   else
   begin RecIdx := 0; RecWhy := 'No usable graphics card or NPU and limited memory, so the smallest model on the processor.'; end;
 
-  if (RamGB >= 16) or (VramGB >= 6) then LlmModel := 'llama3.2:3b'
-  else if RamGB >= 8 then LlmModel := 'llama3.2:1b'
-  else LlmModel := '';
+  { Writing models: phi4-mini follows instructions best (emails, prompts, notes);
+    gemma3:4b writes most naturally (stories, posts). gemma3:1b is fast on any CPU. }
+  if (RamGB >= 16) or (VramGB >= 6) then
+  begin LlmOffice := 'phi4-mini'; LlmCreative := 'gemma3:4b'; LlmMB := 5900; end
+  else if RamGB >= 8 then
+  begin LlmOffice := 'gemma3:1b'; LlmCreative := 'gemma3:1b'; LlmMB := 806; end
+  else
+  begin LlmOffice := ''; LlmCreative := ''; LlmMB := 0; end;
 end;
 
 procedure InitVariants;
@@ -227,7 +233,7 @@ begin
   for I := 0 to NV - 1 do
     if ModelList.Checked[I] then MB := MB + VMB[I];
   if AsstCheck <> nil then
-    if AsstCheck.Checked then MB := MB + 1500;
+    if AsstCheck.Checked then MB := MB + 200 + LlmMB;
   TotalLabel.Caption := Format('Estimated download: about %.1f GB', [MB / 1000.0]);
 end;
 
@@ -278,15 +284,23 @@ begin
   AsstCheck := TNewCheckBox.Create(AsstPage);
   AsstCheck.Parent := AsstPage.Surface;
   AsstCheck.Width := AsstPage.SurfaceWidth;
-  AsstCheck.Caption := 'Install the local writing assistant (Ollama + ' + LlmModel + ', about 1-2 GB)';
-  AsstCheck.Checked := LlmModel <> '';
-  AsstCheck.Enabled := LlmModel <> '';
+  AsstCheck.Caption := Format('Install the local writing assistant (about %.1f GB)', [(LlmMB + 200) / 1000.0]);
+  AsstCheck.Checked := LlmOffice <> '';
+  AsstCheck.Enabled := LlmOffice <> '';
   AsstCheck.OnClick := @UpdateTotal;
-  if LlmModel = '' then
+  if LlmOffice = '' then
     S := 'This PC has under 8 GB of memory, so the writing assistant is skipped. The writing modes still work using simple templates.'
+  else if LlmOffice = LlmCreative then
+    S := 'Model:  ' + LlmOffice + '  (Gemma 3 1B: small and fast on a processor)' + #13#10#13#10 +
+         'Chosen for your ' + Format('%.0f GB', [RamGB]) + ' of memory. It runs on the processor, or a graphics card if there is one.' + #13#10#13#10 +
+         'Every result also goes through a "make it sound human" step that removes AI-sounding phrases. ' +
+         'Without the assistant, Dictate works fully and the writing modes fill in a simple template.'
   else
-    S := 'Chosen for your ' + Format('%.0f GB', [RamGB]) + ' of memory. It uses a graphics card if there is one and the processor if not.' + #13#10#13#10 +
-         'Without it, Dictate works fully and the writing modes fill in a simple template instead.';
+    S := 'Emails, replies, prompts and notes:  ' + LlmOffice + '  (best at following instructions)' + #13#10 +
+         'Stories, posts and letters:  ' + LlmCreative + '  (most natural writing)' + #13#10#13#10 +
+         'Chosen for your ' + Format('%.0f GB', [RamGB]) + ' of memory. They run on the processor, or a graphics card if there is one. ' +
+         'You can switch models later in Settings.' + #13#10#13#10 +
+         'Every result also goes through a "make it sound human" step that removes AI-sounding phrases.';
   MakeLabel(AsstPage, AsstCheck.Top + AsstCheck.Height + 12, S, False);
 
   UpdateTotal(nil);
@@ -328,7 +342,9 @@ begin
   if UseCpuOnly or not HasCuda then S := S + Space + 'Processor (CPU)' + NewLine
   else S := S + Space + 'NVIDIA graphics card, with the processor as backup' + NewLine;
   S := S + NewLine + 'Writing assistant:' + NewLine;
-  if AsstCheck.Checked then S := S + Space + 'Ollama + ' + LlmModel + NewLine else S := S + Space + 'Not installed (templates)' + NewLine;
+  if AsstCheck.Checked and (LlmOffice = LlmCreative) then S := S + Space + LlmOffice + NewLine
+  else if AsstCheck.Checked then S := S + Space + LlmOffice + ' (office writing), ' + LlmCreative + ' (creative writing)' + NewLine
+  else S := S + Space + 'Not installed (templates)' + NewLine;
   if MemoTasksInfo <> '' then S := S + NewLine + MemoTasksInfo;
   Result := S + NewLine + NewLine + TotalLabel.Caption;
 end;
@@ -439,7 +455,7 @@ begin
   Params := '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + ExpandConstant('{app}\bootstrap.ps1') + '"' +
             ' -AppDir "' + ExpandConstant('{app}') + '" -Edition {#Profile} -Models "' + Models + '" -Device ' + Dev +
             ' -StatusFile "' + StatusFile + '" -DoneFile "' + DoneFile + '"';
-  if AsstCheck.Checked then Params := Params + ' -Assistant -LlmModel ' + LlmModel;
+  if AsstCheck.Checked then Params := Params + ' -Assistant -LlmModel "' + LlmOffice + ',' + LlmCreative + '"';
 
   SetupPage.Show;
   try

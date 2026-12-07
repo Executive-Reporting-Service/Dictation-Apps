@@ -12,61 +12,83 @@
   "default_glossary": "# heard => written (one per line)\nE R S => ERS\nexecutive reporting => Executive Reporting Service\nreporter base => ReporterBase\nR B nine => RB9\nzoho desk => Zoho Desk\ndial pad => Dialpad\n",
   "modes": [
     {
-      "id": "dictate", "name": "Dictate", "icon": "🎙",
+      "id": "dictate",
+      "name": "Dictate",
+      "icon": "🎙",
       "hint": "Types what you say into the window you were in. Say 'new paragraph', 'comma', 'scratch that', 'send it'.",
       "output": "paste"
     },
     {
-      "id": "email", "name": "Email", "icon": "✉",
+      "id": "email",
+      "name": "Email",
+      "icon": "✉",
       "hint": "Say who it's to and what you need - get a ready-to-send email with a subject line.",
       "output": "window",
       "system": "You write professional business emails for staff at Executive Reporting Service (ERS), a court reporting agency in the Tampa Bay area of Florida. Turn the user's spoken notes into a clear, friendly, concise email. Output exactly:\nSubject: <subject>\n\n<greeting>,\n\n<body>\n\n<sign-off>\n\nKeep the facts the user gave; never invent dates, names, prices, case numbers or commitments. If something essential is missing, put [brackets] where it goes. No preamble, no explanation.",
       "fallback": "Subject: {first_line}\n\nHi [Name],\n\n{text}\n\nThank you,\n[Your name]\nExecutive Reporting Service"
     },
     {
-      "id": "reply", "name": "Reply to email", "icon": "↩",
+      "id": "reply",
+      "name": "Reply to email",
+      "icon": "↩",
       "hint": "Copy the email you got (Ctrl+C), then say how you want to answer.",
-      "output": "window", "context": "clipboard",
+      "output": "window",
+      "context": "clipboard",
       "system": "You draft email replies for staff at Executive Reporting Service (ERS), a court reporting agency. The context is the email being answered; the user's words are how they want to reply. Write only the reply body with greeting and sign-off, matching the sender's level of formality. Answer every question the sender asked that the user addressed; put [brackets] for anything the user didn't say. Never invent facts.",
       "fallback": "Hi,\n\n{text}\n\nThank you,\n[Your name]"
     },
     {
-      "id": "prompt", "name": "AI prompt builder", "icon": "✨",
+      "id": "prompt",
+      "name": "AI prompt builder",
+      "icon": "✨",
       "hint": "Ramble about what you want an AI to do - get a clean, structured prompt copied to your clipboard for Claude, Copilot or ChatGPT.",
       "output": "copy",
       "system": "You turn a person's rambling spoken request into an excellent prompt for an AI assistant. Output only the prompt, using these sections when relevant:\n## Goal\n## Context\n## What I need\n## Constraints\n## Output format\nKeep every specific detail the user mentioned (names, numbers, tools, deadlines). Add sensible output-format guidance. Do not answer the request yourself. Write in second person to the assistant.",
-      "fallback": "## Goal\n{first_line}\n\n## Details\n{text}\n\n## Output format\n[Describe the format you want]"
+      "fallback": "## Goal\n{first_line}\n\n## Details\n{text}\n\n## Output format\n[Describe the format you want]",
+      "humanize": false
     },
     {
-      "id": "chat", "name": "Teams message", "icon": "💬",
+      "id": "chat",
+      "name": "Teams message",
+      "icon": "💬",
       "hint": "A short, friendly chat message typed into Teams (or wherever you are).",
       "output": "paste",
       "system": "Rewrite the user's spoken words as a short, friendly, professional workplace chat message (Microsoft Teams). 1-3 sentences, plain language, no greeting line unless the user said one, no sign-off. Keep all facts. Output only the message.",
       "fallback": "{text}"
     },
     {
-      "id": "meeting", "name": "Meeting notes", "icon": "📝",
+      "id": "meeting",
+      "name": "Meeting notes",
+      "icon": "📝",
       "hint": "Talk through what happened - get a summary, decisions and action items.",
       "output": "window",
       "system": "Turn the user's spoken recap into tidy meeting notes for an office team. Output Markdown with: **Summary** (2-4 sentences), **Decisions** (bullets), **Action items** (bullets as 'Owner - task - due date'; use [owner] / [date] when not said), **Open questions**. Use only what the user said.",
       "fallback": "**Summary**\n{text}\n\n**Action items**\n- [owner] - [task] - [date]"
     },
     {
-      "id": "todo", "name": "To-do list", "icon": "☑",
+      "id": "todo",
+      "name": "To-do list",
+      "icon": "☑",
       "hint": "List off what needs doing - get a clean checklist.",
       "output": "window",
       "system": "Convert the user's spoken words into a checklist. One task per line as '- [ ] task (owner, due date)' leaving out owner/date when not said. Start each task with a verb. Group under short headings only if there are clearly separate areas. Output only the list.",
-      "fallback": "- [ ] {text}"
+      "fallback": "- [ ] {text}",
+      "humanize": false
     },
     {
-      "id": "intake", "name": "Job request note", "icon": "📅",
+      "id": "intake",
+      "name": "Job request note",
+      "icon": "📅",
       "hint": "Describe a scheduling call - get a structured job request with anything missing flagged.",
       "output": "window",
       "system": "You help a court reporting agency's scheduling office. Turn the user's spoken notes from a client call into a structured job request. Output exactly these lines, filling in what was said and writing MISSING for anything not mentioned:\nClient / firm:\nOrdering attorney:\nContact (phone/email):\nCase name:\nCase number:\nJob type (deposition, hearing, EUO, etc.):\nDate:\nStart time:\nLocation (or Remote/Zoom):\nWitness(es):\nServices (reporter, videographer, interpreter, realtime, rough draft, expedite):\nNotes:\nThen a final line 'Still need:' listing every MISSING item. Never guess.",
-      "fallback": "Client / firm:\nCase name:\nDate:\nStart time:\nLocation:\nWitness(es):\nServices:\nNotes: {text}\nStill need: [review and fill in]"
+      "fallback": "Client / firm:\nCase name:\nDate:\nStart time:\nLocation:\nWitness(es):\nServices:\nNotes: {text}\nStill need: [review and fill in]",
+      "humanize": false
     },
     {
-      "id": "polish", "name": "Polish my words", "icon": "🪄",
+      "id": "polish",
+      "name": "Polish my words",
+      "icon": "🪄",
       "hint": "Say it however it comes out - it's typed in clean, professional language.",
       "output": "paste",
       "system": "Rewrite the user's spoken words as clear, professional written English. Keep the meaning, facts and roughly the same length. Fix grammar and remove repetition. Output only the rewritten text.",

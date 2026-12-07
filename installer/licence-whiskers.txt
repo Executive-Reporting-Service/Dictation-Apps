@@ -14,8 +14,8 @@ commercial product without a commercial licence from Conway Research
 Bark 3.0 is derived from NVIDIA parakeet-tdt-0.6b-v3 (CC BY 4.0). Attribution
 is in each model's NOTICE file, installed alongside the model.
 
-The optional story builder / writing assistant uses Ollama (MIT licence) and
-Meta Llama 3.2 models (Llama 3.2 Community Licence).
+The optional story builder / writing assistant uses Ollama (MIT licence) with
+Microsoft Phi-4 mini (MIT licence) and Google Gemma 3 (Gemma Terms of Use).
 
 Everything runs on this computer. Your voice and stories are not sent to any
 cloud service.

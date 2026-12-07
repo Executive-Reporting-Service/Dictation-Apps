@@ -90,19 +90,27 @@ try {
 
     # --- writing assistant model -----------------------------------------------
     if ($Assistant -and $LlmModel) {
-        Status 82 "Downloading the writing assistant model ($LlmModel, 1-2 GB)..."
+        # "office,creative" tags, e.g. "phi4-mini,gemma3:4b" or "gemma3:1b,gemma3:1b"
+        $tags = @($LlmModel.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
         $ollama = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'
         if (-not (Test-Path $ollama)) { $c = Get-Command ollama -ErrorAction SilentlyContinue; if ($c) { $ollama = $c.Source } }
         if (Test-Path $ollama) {
             Start-Process $ollama -ArgumentList 'serve' -WindowStyle Hidden -ErrorAction SilentlyContinue
             Start-Sleep 3
-            if ((Run $ollama @('pull', $LlmModel)) -ne 0) { $failed.Add("Writing assistant model ($LlmModel)") }
+            $i = 0
+            foreach ($t in ($tags | Select-Object -Unique)) {
+                $i++
+                Status (80 + 7 * $i) "Downloading writing model $t ($i of $(@($tags | Select-Object -Unique).Count))..."
+                if ((Run $ollama @('pull', $t)) -ne 0) { $failed.Add("Writing model $t") }
+            }
         } else {
             $failed.Add('Writing assistant runtime (Ollama) not found')
         }
-        # Remember the choice for the app
         $settings = Join-Path $DataDir 'settings.json'
-        if (-not (Test-Path $settings)) { "{`"llm_model`": `"$LlmModel`"}" | Set-Content $settings -Encoding UTF8 }
+        if (-not (Test-Path $settings)) {
+            $office = $tags[0]; $creative = if ($tags.Count -gt 1) { $tags[1] } else { $tags[0] }
+            "{`"llm_model`": `"$office`", `"llm_creative`": `"$creative`"}" | Set-Content $settings -Encoding UTF8
+        }
     }
 
     Status 96 'Checking everything works...'

@@ -83,3 +83,25 @@ def test_ers_has_email_and_prompt_modes():
     ids = [m.id for m in Profile.load("ers").modes]
     for want in ("email", "reply", "prompt", "meeting", "todo", "intake"):
         assert want in ids
+
+
+def test_humanize_strips_ai_tells():
+    from app.core.humanize import clean
+    out = clean("I hope this email finds you well. We will leverage our robust team — it starts at 10. "
+                "Please feel free to reach out with any questions.")
+    assert "finds you well" not in out and "leverage" not in out and "—" not in out
+    assert "reach out" not in out
+    assert out.startswith("We will use our solid team")
+
+
+def test_writing_models_fit_the_pc():
+    assert hardware.recommend_llms(_hw(ram_gb=32)) == {"office": "phi4-mini", "creative": "gemma3:4b"}
+    assert hardware.recommend_llms(_hw(ram_gb=8)) == {"office": "gemma3:1b", "creative": "gemma3:1b"}
+    assert hardware.recommend_llms(_hw(ram_gb=4)) is None
+
+
+def test_creative_modes_marked():
+    kinds = {m.id: m.kind for m in Profile.load("whiskers").modes}
+    assert kinds["story"] == "creative" and kinds["email"] == "office"
+    ers = {m.id: m for m in Profile.load("ers").modes}
+    assert ers["prompt"].humanize is False   # prompts go to another AI; leave them structured

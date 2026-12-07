@@ -50,9 +50,10 @@ class _Worker(QObject):
 class ModelsDialog(QDialog):
     changed = Signal()
 
-    def __init__(self, parent, profile: Profile, hw: hardware.Hardware, llm_model: str):
+    def __init__(self, parent, profile: Profile, hw: hardware.Hardware, llm_tags: dict):
         super().__init__(parent)
-        self.p, self.hw, self.llm_model = profile, hw, llm_model
+        self.p, self.hw = profile, hw
+        self.llm_models = [t for t in dict.fromkeys([llm_tags.get("office"), llm_tags.get("creative")]) if t]
         self.setWindowTitle(f"{profile.app_name} - models")
         self.setMinimumWidth(640)
         self._thread = None
@@ -80,13 +81,18 @@ class ModelsDialog(QDialog):
             self.rows[v] = (state, get, rm)
         lay.addWidget(box)
 
-        abox = QGroupBox("Writing assistant (for Email, Prompt, Story and other writing modes)")
-        al = QHBoxLayout(abox)
-        self.llm_state = QLabel()
-        self.llm_btn = QPushButton()
-        self.llm_btn.clicked.connect(self.download_llm)
-        al.addWidget(self.llm_state, 1)
-        al.addWidget(self.llm_btn)
+        abox = QGroupBox("Writing assistant models (for Email, Prompt, Story and other writing modes)")
+        al = QGridLayout(abox)
+        self.llm_rows = {}
+        self.llm_note = QLabel(); self.llm_note.setWordWrap(True)
+        al.addWidget(self.llm_note, 0, 0, 1, 3)
+        for r, tag in enumerate(self.llm_models, start=1):
+            mb, desc = hardware.LLM_CHOICES.get(tag, (0, tag))
+            state, btn = QLabel(), QPushButton()
+            btn.clicked.connect(lambda _=False, t=tag: self.download_llm(t))
+            al.addWidget(QLabel(f"<b>{tag}</b><br><small>{desc}</small>"), r, 0)
+            al.addWidget(state, r, 1); al.addWidget(btn, r, 2)
+            self.llm_rows[tag] = (state, btn)
         lay.addWidget(abox)
 
         self.bar = QProgressBar(); self.bar.setVisible(False)
@@ -107,28 +113,28 @@ class ModelsDialog(QDialog):
             get.setEnabled(not busy)
             rm.setEnabled(ok and not busy)
         ollama = self._ollama()
-        if not self.llm_model:
-            self.llm_state.setText("Skipped - this PC has under 8 GB of memory. Writing modes use templates.")
-            self.llm_btn.setVisible(False)
+        if not self.llm_models:
+            self.llm_note.setText("Skipped - this PC has under 8 GB of memory. Writing modes use templates.")
         elif not ollama:
-            self.llm_state.setText("Not installed. Run the installer again and tick the writing assistant, "
-                                   "or install Ollama from ollama.com.")
-            self.llm_btn.setVisible(False)
+            self.llm_note.setText("The writing assistant (Ollama) isn't installed. Run the installer again and "
+                                  "tick it, or install Ollama from ollama.com, then come back here.")
         else:
-            present = self._llm_present(ollama)
-            self.llm_state.setText(f"{self.llm_model}: {'✔ ready' if present else 'not downloaded yet'}")
-            self.llm_btn.setText("Re-download" if present else "Download")
-            self.llm_btn.setVisible(True)
-            self.llm_btn.setEnabled(not busy)
+            self.llm_note.setText("Change which models are used in Settings.")
+        for tag, (state, btn) in self.llm_rows.items():
+            present = bool(ollama) and self._llm_present(ollama, tag)
+            state.setText("✔ Ready" if present else "Not downloaded")
+            btn.setText("Re-download" if present else "Download")
+            btn.setEnabled(bool(ollama) and not busy)
 
     def _ollama(self) -> str | None:
         p = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama" / "ollama.exe"
         return str(p) if p.exists() else shutil.which("ollama")
 
-    def _llm_present(self, ollama: str) -> bool:
+    def _llm_present(self, ollama: str, tag: str) -> bool:
         try:
             out = subprocess.run([ollama, "list"], capture_output=True, text=True, timeout=10, creationflags=NO_WINDOW).stdout
-            return self.llm_model.split(":")[0] in out and self.llm_model.split(":")[-1] in out
+            name = tag if ":" in tag else tag + ":latest"
+            return any(line.split()[0] == name for line in out.splitlines()[1:] if line.split())
         except Exception:
             return False
 
@@ -189,8 +195,8 @@ class ModelsDialog(QDialog):
             shutil.rmtree(self.p.models_root / v, ignore_errors=True)
             self.refresh(); self.changed.emit()
 
-    def download_llm(self):
-        ollama, model = self._ollama(), self.llm_model
+    def download_llm(self, model: str):
+        ollama = self._ollama()
 
         def work(w: _Worker):
             try:

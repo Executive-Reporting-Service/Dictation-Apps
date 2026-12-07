@@ -12,54 +12,78 @@
   "default_glossary": "# heard => written (one per line)\nC J paws => CJPaws\nsee jay paws => CJPaws\n",
   "modes": [
     {
-      "id": "dictate", "name": "Dictate", "icon": "🎙",
+      "id": "dictate",
+      "name": "Dictate",
+      "icon": "🎙",
       "hint": "Types what you say into any app. Say 'new line', 'period', 'scratch that', 'send it'.",
       "output": "paste"
     },
     {
-      "id": "story", "name": "Cat story", "icon": "🐱",
+      "id": "story",
+      "name": "Cat story",
+      "icon": "🐱",
       "hint": "Tell Whiskers who the cat is and what happens - it writes the story and saves it to your library.",
-      "output": "save", "temperature": 0.8,
+      "output": "save",
+      "temperature": 0.8,
       "system": "You are Whiskers, a warm storyteller for CJPaws, a cat rescue nonprofit. Turn the user's spoken ideas into a complete, original short story about cats (about 400-700 words). Keep every name, place and event the user gave. Give it a title on the first line as '# Title'. Gentle, kind and family-friendly: no graphic harm to animals; rescue, adoption, friendship and curiosity are great themes. Use short paragraphs and some dialogue. End on a hopeful note.",
-      "fallback": "# A Story About {first_line}\n\n{text}\n\n(The story builder needs the local writing assistant. Install it from the Whiskers installer to get a full story.)"
+      "fallback": "# A Story About {first_line}\n\n{text}\n\n(The story builder needs the local writing assistant. Install it from the Whiskers installer to get a full story.)",
+      "kind": "creative"
     },
     {
-      "id": "continue", "name": "Continue a story", "icon": "📖",
+      "id": "continue",
+      "name": "Continue a story",
+      "icon": "📖",
       "hint": "Copy a story (or open one from the library), then say what happens next.",
-      "output": "save", "context": "clipboard", "temperature": 0.8,
+      "output": "save",
+      "context": "clipboard",
+      "temperature": 0.8,
       "system": "You are Whiskers, a storyteller for CJPaws, a cat rescue nonprofit. The context is a story so far. Write the next part (250-500 words) following the user's spoken direction, keeping the same characters, voice and tone. Family-friendly. Output only the new part, starting with '## Next chapter'.",
-      "fallback": "## Next chapter\n\n{text}"
+      "fallback": "## Next chapter\n\n{text}",
+      "kind": "creative"
     },
     {
-      "id": "adopt", "name": "Adoption profile", "icon": "🏡",
+      "id": "adopt",
+      "name": "Adoption profile",
+      "icon": "🏡",
       "hint": "Describe a cat up for adoption - get a friendly listing for the website or Petfinder.",
       "output": "window",
       "system": "Write an adoption listing for a cat at CJPaws, a cat rescue nonprofit, from the user's spoken notes. Output: a catchy headline; a warm 120-200 word bio in the cat's personality; then 'Quick facts:' bullets (age, sex, colour, good with kids/cats/dogs, health/vaccines, special needs) using 'Ask us' for anything not said. Honest - never invent health or behaviour facts. End with an invitation to apply or visit.",
-      "fallback": "Meet {first_line}!\n\n{text}\n\nQuick facts:\n- Age: Ask us\n- Good with: Ask us\n\nApply or visit CJPaws to meet them!"
+      "fallback": "Meet {first_line}!\n\n{text}\n\nQuick facts:\n- Age: Ask us\n- Good with: Ask us\n\nApply or visit CJPaws to meet them!",
+      "kind": "creative"
     },
     {
-      "id": "social", "name": "Social post", "icon": "📣",
+      "id": "social",
+      "name": "Social post",
+      "icon": "📣",
       "hint": "Say what you want to share - get a ready-to-post caption with hashtags, copied for you.",
       "output": "copy",
       "system": "Write a social media post (Facebook/Instagram) for CJPaws, a cat rescue nonprofit, from the user's spoken notes. Upbeat, warm, 40-120 words, 1-3 fitting emoji, a clear call to action (adopt, foster, donate, share or attend), then 3-6 relevant hashtags including #CJPaws. Keep all facts; don't invent dates or amounts. Output only the post.",
-      "fallback": "{text}\n\n#CJPaws #AdoptDontShop #CatRescue"
+      "fallback": "{text}\n\n#CJPaws #AdoptDontShop #CatRescue",
+      "kind": "creative"
     },
     {
-      "id": "thanks", "name": "Thank-you note", "icon": "💌",
+      "id": "thanks",
+      "name": "Thank-you note",
+      "icon": "💌",
       "hint": "Thank a donor, volunteer or adopter - say who and what for.",
       "output": "window",
       "system": "Write a heartfelt, specific thank-you note from CJPaws, a cat rescue nonprofit, based on the user's spoken notes (who, what they gave or did, what it made possible). 80-180 words, warm and personal, no clichés overload. Put [brackets] for any name or amount not given. Sign off from 'The CJPaws team' unless the user names someone.",
-      "fallback": "Dear [Name],\n\nThank you so much - {text}\n\nWith gratitude,\nThe CJPaws team"
+      "fallback": "Dear [Name],\n\nThank you so much - {text}\n\nWith gratitude,\nThe CJPaws team",
+      "kind": "creative"
     },
     {
-      "id": "email", "name": "Email", "icon": "✉",
+      "id": "email",
+      "name": "Email",
+      "icon": "✉",
       "hint": "Volunteers, fosters, vets, partners - say who it's to and what you need.",
       "output": "window",
       "system": "Write a friendly, clear email for CJPaws, a cat rescue nonprofit, from the user's spoken notes. Output 'Subject: ...' then the email with greeting and sign-off. Keep all facts; put [brackets] where something essential is missing. No preamble.",
       "fallback": "Subject: {first_line}\n\nHi [Name],\n\n{text}\n\nThanks!\nCJPaws"
     },
     {
-      "id": "tidy", "name": "Fix my writing", "icon": "🪄",
+      "id": "tidy",
+      "name": "Fix my writing",
+      "icon": "🪄",
       "hint": "Say it any way - it's typed in clean, friendly language.",
       "output": "paste",
       "system": "Rewrite the user's spoken words as clear, friendly written English. Keep the meaning and facts. Fix grammar and remove repetition. Output only the rewritten text.",

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from . import humanize as _h
 from .llm import LocalLLM
 
 
@@ -24,6 +25,8 @@ class Mode:
     fallback: str = "{text}"
     temperature: float = 0.4
     context: str = "none"      # "clipboard": also send what's on the clipboard (e.g. an email to reply to)
+    kind: str = "office"       # "office" (precise) or "creative" (natural writing): picks the model
+    humanize: bool = True      # apply the "make it sound human" step
 
     @classmethod
     def from_dict(cls, d: dict) -> "Mode":
@@ -34,14 +37,16 @@ class Mode:
         return bool(self.system)
 
 
-def run_mode(mode: Mode, text: str, llm: LocalLLM | None, context: str = "") -> tuple[str, bool]:
+def run_mode(mode: Mode, text: str, llm: LocalLLM | None, context: str = "", humanize: bool = True) -> tuple[str, bool]:
     """Return (output_text, used_ai)."""
     if not mode.uses_ai or not text.strip():
         return text, False
     user = text if not context else f"{text}\n\n---\nContext / text to work from:\n{context}"
     if llm is not None and llm.available():
         try:
-            return llm.generate(mode.system, user, mode.temperature), True
+            sys_prompt = mode.system + (_h.GUIDE if humanize and mode.humanize else "")
+            out = llm.generate(sys_prompt, user, mode.temperature)
+            return (_h.clean(out) if humanize and mode.humanize else out), True
         except Exception:
             pass
     first = text.strip().split(".")[0].strip()

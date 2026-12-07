@@ -172,6 +172,31 @@ Click **⬇ Models** at the top of the app to add, repair or remove speech model
 
 ---
 
+## ✍ Writing assistant
+
+The writing modes use small AI models that run **on your PC** (through Ollama). Each mode uses the model that suits it best:
+
+```mermaid
+flowchart LR
+    O[✉ Email · ↩ Reply · ✨ Prompt<br/>📝 Notes · ☑ To-do · 📅 Job request] --> P[Phi-4 mini<br/><small>follows instructions precisely</small>]
+    C[🐱 Story · 📖 Continue · 📣 Social post<br/>💌 Thank-you · 🏡 Adoption profile] --> G[Gemma 3 4B<br/><small>most natural writing</small>]
+    P --> H[🧹 Make it sound human]
+    G --> H
+    H --> R([Your result])
+```
+
+| Your PC | Emails, prompts, notes | Stories, posts, letters | Download |
+|---|---|---|---|
+| 16 GB+ memory, or a graphics card with 6 GB+ | **Phi-4 mini** | **Gemma 3 4B** | about 6 GB |
+| 8 to 16 GB, processor only | **Gemma 3 1B** | **Gemma 3 1B** | about 0.8 GB |
+| Under 8 GB | Simple templates | Simple templates | none |
+
+**🧹 Make it sound human.** Every result goes through a clean-up step that removes the phrases that make writing sound like AI wrote it: "I hope this email finds you well", "feel free to reach out", "leverage", "seamless", em dashes and so on. The AI prompt builder skips this step, since its output is meant for another AI. You can turn it off in **⚙ Settings**.
+
+You can pick different models in **⚙ Settings**, for example Llama 3.2 3B as an all-rounder.
+
+---
+
 ## ⚙ Settings
 
 Click **⚙ Settings** to change:
@@ -179,7 +204,10 @@ Click **⚙ Settings** to change:
 - **Hotkey** (default **Ctrl + Alt + Space**)
 - **Microphone**
 - **Word list**: teach it names it gets wrong, one per line, e.g. `reporter base => ReporterBase`
+- **Writing models** for office writing and creative writing, and **Make it sound human**
 - Clean-up options (fillers, spoken punctuation, voice commands)
+
+<p align="center"><img src="docs/images/settings-window.png" alt="Settings window" width="600"></p>
 
 ---
 
@@ -188,6 +216,11 @@ Click **⚙ Settings** to change:
 <details><summary><b>Does my voice go to the internet?</b></summary>
 
 No. Speech recognition and the writing assistant both run on your PC. Internet is only used to download models during setup.
+</details>
+
+<details><summary><b>The writing is slow on my PC.</b></summary>
+
+In **⚙ Settings**, switch both writing models to **Gemma 3 1B**. It's the fastest on a processor, then download it in **⬇ Models**.
 </details>
 
 <details><summary><b>The writing modes give me a template instead of a full email or story.</b></summary>
@@ -217,5 +250,5 @@ No. The Bark speech models are licensed for **non-commercial use** (CC BY-NC 4.0
 
 ---
 
-<p align="center"><sub>Speech recognition: Underdog Bark 3.0 by Conway Research (CC BY-NC 4.0), based on NVIDIA Parakeet (CC BY 4.0) · Writing assistant: Ollama + Llama 3.2<br>
+<p align="center"><sub>Speech recognition: Underdog Bark 3.0 by Conway Research (CC BY-NC 4.0), based on NVIDIA Parakeet (CC BY 4.0) · Writing assistant: Ollama with Phi-4 mini (MIT) and Gemma 3 (Gemma Terms of Use)<br>
 For developers: <a href="docs/DEVELOPING.md">building and customising</a></sub></p>

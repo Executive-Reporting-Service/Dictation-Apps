@@ -71,9 +71,27 @@ class SettingsDialog(QDialog):
         self.device.setCurrentIndex(max(0, self.device.findData(settings.device)))
         form.addRow("Run on", self.device)
 
-        self.llm = QLineEdit(settings.llm_model)
-        self.llm.setPlaceholderText(f"Automatic: {hardware.recommend_llm(hw) or 'templates only (low memory)'}")
-        form.addRow("Writing assistant model (Ollama)", self.llm)
+        rec = hardware.recommend_llms(hw) or {"office": "", "creative": ""}
+
+        def picker(current: str, recommended: str) -> QComboBox:
+            c = QComboBox(); c.setEditable(True)
+            c.addItem(f"Automatic ({recommended or 'templates only - low memory'})", "")
+            for tag, (mb, desc) in hardware.LLM_CHOICES.items():
+                c.addItem(f"{desc}  [{mb / 1000:.1f} GB]", tag)
+            i = c.findData(current)
+            if i >= 0:
+                c.setCurrentIndex(i)
+            elif current:
+                c.setEditText(current)
+            return c
+
+        self.llm = picker(settings.llm_model, rec["office"])
+        self.llm_creative = picker(settings.llm_creative, rec["creative"])
+        form.addRow("Writing model for emails, prompts, notes", self.llm)
+        form.addRow("Writing model for stories, posts, letters", self.llm_creative)
+        self.humanize = QCheckBox("Make it sound human (removes AI-sounding phrases)")
+        self.humanize.setChecked(settings.humanize)
+        form.addRow("", self.humanize)
 
         self.hotkey = QLineEdit(settings.hotkey)
         self.hotkey.setToolTip("pynput format, e.g. <ctrl>+<alt>+<space> or <f9>")
@@ -108,7 +126,12 @@ class SettingsDialog(QDialog):
     def apply(self):
         s = self.s
         s.model, s.device = self.model.currentData(), self.device.currentData()
-        s.llm_model, s.hotkey = self.llm.text().strip(), self.hotkey.text().strip() or s.hotkey
+        def val(c):
+            d = c.currentData()
+            return d if d is not None and c.currentText() == c.itemText(c.currentIndex()) else c.currentText().strip()
+        s.llm_model, s.llm_creative = val(self.llm), val(self.llm_creative)
+        s.humanize = self.humanize.isChecked()
+        s.hotkey = self.hotkey.text().strip() or s.hotkey
         s.remove_fillers, s.spoken_punctuation, s.voice_commands = (self.fillers.isChecked(), self.punct.isChecked(), self.cmds.isChecked())
         s.mic, s.glossary = self.mic.currentData(), self.glossary.toPlainText()
 
@@ -302,8 +325,13 @@ class MainWindow(QMainWindow):
         job.signals.failed.connect(lambda e: self.status.setText(f"Model failed to load: {e}"))
         self._start(job)
 
-    def _llm(self) -> LocalLLM:
-        return LocalLLM(self.s.llm_model or hardware.recommend_llm(self.hw))
+    def _llm_tags(self) -> dict:
+        rec = hardware.recommend_llms(self.hw) or {"office": "", "creative": ""}
+        return {"office": self.s.llm_model or rec["office"], "creative": self.s.llm_creative or rec["creative"]}
+
+    def _llm(self, kind: str = "office") -> LocalLLM:
+        tags = self._llm_tags()
+        return LocalLLM(tags.get(kind) or tags["office"] or None)
 
     # ---------- recording ----------
     def toggle_recording(self):
@@ -360,7 +388,7 @@ class MainWindow(QMainWindow):
                 context = self.lib_view.toPlainText()
         if m.uses_ai:
             self.status.setText(f"{m.name}: writing…")
-        job = Job(run_mode, m, text, self._llm() if m.uses_ai else None, context)
+        job = Job(run_mode, m, text, self._llm(m.kind) if m.uses_ai else None, context, self.s.humanize)
         job.signals.done.connect(lambda r: self._deliver(r[0], r[1], paste, press_enter, force_copy))
         job.signals.failed.connect(lambda e: self.status.setText(f"{m.name} failed: {e}"))
         self._start(job)
@@ -446,7 +474,7 @@ class MainWindow(QMainWindow):
 
     def _open_models(self):
         from .models_dialog import ModelsDialog
-        dlg = ModelsDialog(self, self.p, self.hw, self.s.llm_model or hardware.recommend_llm(self.hw) or "")
+        dlg = ModelsDialog(self, self.p, self.hw, self._llm_tags())
         dlg.changed.connect(self._load_engine)
         dlg.exec()
 

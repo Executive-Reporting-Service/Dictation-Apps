@@ -147,10 +147,26 @@ def cpu_threads_for_inference(hw: Hardware) -> int:
     return max(1, min(8, hw.cpu_threads - 2 if hw.cpu_threads > 4 else hw.cpu_threads))
 
 
-def recommend_llm(hw: Hardware) -> str | None:
-    """Ollama model tag for the local writing assistant, or None to use rules only."""
-    if hw.ram_gb >= 16 or hw.nvidia_vram_gb >= 6:
-        return "llama3.2:3b"
+# Writing-assistant models (Ollama tags). "office" = emails, replies, prompts, notes:
+# needs precise instruction following. "creative" = stories, posts, thank-you notes.
+LLM_CHOICES = {
+    "gemma3:1b":   (806,  "Gemma 3 1B - fastest; fine on any 8 GB PC without a graphics card"),
+    "llama3.2:3b": (2000, "Llama 3.2 3B - all-rounder"),
+    "phi4-mini":   (2500, "Phi-4 mini - best at following instructions (emails, prompts, notes)"),
+    "gemma3:4b":   (3400, "Gemma 3 4B - most natural writing (stories, posts, letters)"),
+}
+
+
+def recommend_llms(hw: Hardware) -> dict[str, str] | None:
+    """{'office': tag, 'creative': tag} sized for this PC, or None for templates only."""
+    roomy = hw.ram_gb >= 16 or hw.nvidia_vram_gb >= 6
+    if roomy:
+        return {"office": "phi4-mini", "creative": "gemma3:4b"}
     if hw.ram_gb >= 8:
-        return "llama3.2:1b"
+        return {"office": "gemma3:1b", "creative": "gemma3:1b"}
     return None
+
+
+def recommend_llm(hw: Hardware) -> str | None:
+    r = recommend_llms(hw)
+    return r["office"] if r else None
