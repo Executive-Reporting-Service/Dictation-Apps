@@ -128,7 +128,7 @@ begin
   end;
 end;
 
-function ToFloat(S: String): Double;
+function ParseNum(S: String): Double;
 begin
   StringChangeEx(S, ',', '.', True);
   try
@@ -160,7 +160,7 @@ end;
 procedure DetectHardware;
 var Res: TExecOutput; Line: String; P: Integer;
 begin
-  RamGB := ToFloat(WmiQuery('SELECT TotalPhysicalMemory FROM Win32_ComputerSystem', 'TotalPhysicalMemory')) / 1073741824.0;
+  RamGB := ParseNum(WmiQuery('SELECT TotalPhysicalMemory FROM Win32_ComputerSystem', 'TotalPhysicalMemory')) / 1073741824.0;
   CpuName := WmiQuery('SELECT Name FROM Win32_Processor', 'Name');
   GpuNames := WmiQuery('SELECT Name FROM Win32_VideoController', 'Name');
   NpuName := WmiQuery('SELECT Name FROM Win32_PnPEntity WHERE Name LIKE ''%NPU%'' OR Name LIKE ''%AI Boost%''', 'Name');
@@ -173,8 +173,8 @@ begin
       P := Pos(',', Line);
       if P > 0 then
       begin
-        VramGB := ToFloat(Copy(Line, 1, P - 1)) / 1024.0;
-        ComputeCap := ToFloat(Copy(Line, P + 1, Length(Line)));
+        VramGB := ParseNum(Copy(Line, 1, P - 1)) / 1024.0;
+        ComputeCap := ParseNum(Copy(Line, P + 1, Length(Line)));
         HasCuda := ComputeCap >= 5.0;
       end;
     end;
