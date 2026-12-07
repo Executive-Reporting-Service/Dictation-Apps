@@ -1,63 +1,221 @@
-# ERS Dictate & Whiskers
+<p align="center">
+  <img src="docs/images/installer-art.png" alt="ERS Dictate and Whiskers" width="560">
+</p>
 
-Two Windows voice apps on one shared core, both built on **Underdog Bark 3.0** speech recognition, running fully on the PC.
+<h1 align="center">ERS Dictate &nbsp;·&nbsp; Whiskers</h1>
+<p align="center"><b>Talk instead of type.</b> Two voice apps for Windows that run entirely on your PC.<br>
+No cloud, no subscription, no graphics card needed.</p>
 
-| | ERS Dictate | Whiskers |
+<p align="center">
+  <a href="../../releases/latest"><b>⬇ Download the latest installers</b></a>
+  &nbsp;·&nbsp; <a href="#-getting-started">Getting started</a>
+  &nbsp;·&nbsp; <a href="#-modes">Modes</a>
+  &nbsp;·&nbsp; <a href="#-questions">Questions</a>
+</p>
+
+---
+
+## Which app is for me?
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🎙 ERS Dictate
+**For Executive Reporting Service office staff.**
+
+Dictate into any program, and turn a few spoken sentences into an email, a reply, meeting notes, a to-do list, a job request or a ready-to-paste AI prompt.
+
+**Installer:** `ERS-Dictate-Setup.exe`
+
+</td>
+<td width="50%" valign="top">
+
+### 🐱 Whiskers
+**For CJPaws, the cat rescue nonprofit.**
+
+Talk to your computer, and turn your ideas into cat stories, adoption profiles, social posts and thank-you notes.
+
+**Installer:** `Whiskers-Setup.exe`
+
+</td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/images/ers-email.png" alt="ERS Dictate writing an email" width="820"></p>
+<p align="center"><i>ERS Dictate: say what you need, get a finished email.</i></p>
+
+<p align="center"><img src="docs/images/whiskers-story.png" alt="Whiskers writing a cat story" width="820"></p>
+<p align="center"><i>Whiskers: describe a cat and what happens, get a story saved to your Story library.</i></p>
+
+---
+
+## 🚀 Getting started
+
+### 1. Install
+
+Double-click the installer. You don't need admin rights. The wizard walks you through everything:
+
+```mermaid
+flowchart LR
+    A([👋 Welcome]) --> B[📄 Licence]
+    B --> C[💻 Your PC<br/><small>checks memory,<br/>graphics card, NPU</small>]
+    C --> D[🎚 Speech models<br/><small>best one pre-ticked</small>]
+    D --> E[✍ Writing assistant<br/><small>optional</small>]
+    E --> F[⬇ Download<br/><small>progress bars</small>]
+    F --> G[⚙ Set up<br/><small>progress bar</small>]
+    G --> H([✅ Start the app])
+```
+
+> ⏱ Allow **5 to 20 minutes**, depending on your internet speed. You can keep working while it installs.
+
+### 2. Talk
+
+| | |
+|---|---|
+| **1.** Pick a **mode** on the left | Dictate, Email, Cat story... |
+| **2.** Click **🎙 Start talking**, or press **Ctrl + Alt + Space** from any app | The hotkey works even when the app is minimized |
+| **3.** Speak naturally, then click **■ Stop** or press the hotkey again | |
+| **4.** Your text is typed, copied, shown or saved, depending on the mode | Use **Copy**, **Type into last app** or **Save** to send it elsewhere |
+
+### 3. Speak like you'd dictate to a person
+
+| Say | You get |
+|---|---|
+| "comma", "period", "question mark" | `,` `.` `?` |
+| "new line", "new paragraph" | a line break or a blank line |
+| "bullet point" | `- ` |
+| "scratch that" | deletes the last sentence |
+| "send it" *(at the end)* | types the text and presses **Enter** |
+| "copy that" *(at the end)* | copies the result instead of typing it |
+| um, uh, er | removed automatically |
+
+---
+
+## 🧭 Modes
+
+```mermaid
+flowchart LR
+    M([🎙 Your voice]) --> B[Bark speech model<br/><small>on your PC</small>]
+    B --> C[Clean-up<br/><small>punctuation, fillers,<br/>your word list</small>]
+    C --> D{Mode}
+    D -->|Dictate| T[⌨ Typed into your app]
+    D -->|Email, Story...| W[✍ Writing assistant<br/><small>on your PC</small>]
+    W --> R[📋 Copied · 🪟 Shown · 📚 Saved]
+```
+
+<table>
+<tr><th>ERS Dictate</th><th>Whiskers</th></tr>
+<tr><td valign="top">
+
+| Mode | What you get |
+|---|---|
+| 🎙 **Dictate** | Your words typed into any program |
+| ✉ **Email** | A full email with a subject line |
+| ↩ **Reply to email** | Copy an email, say your answer, get a reply |
+| ✨ **AI prompt builder** | A structured prompt for Claude, Copilot or ChatGPT, copied for you |
+| 💬 **Teams message** | A short, friendly chat message |
+| 📝 **Meeting notes** | Summary, decisions, action items |
+| ☑ **To-do list** | A clean checklist |
+| 📅 **Job request note** | A structured scheduling request, with missing details flagged |
+| 🪄 **Polish my words** | Your rough wording, cleaned up |
+
+</td><td valign="top">
+
+| Mode | What you get |
+|---|---|
+| 🎙 **Dictate** | Your words typed into any program |
+| 🐱 **Cat story** | A complete story, saved to your library |
+| 📖 **Continue a story** | The next chapter |
+| 🏡 **Adoption profile** | A listing for the website or Petfinder |
+| 📣 **Social post** | A caption with hashtags, copied for you |
+| 💌 **Thank-you note** | For donors, volunteers and adopters |
+| ✉ **Email** | For fosters, vets and partners |
+| 🪄 **Fix my writing** | Your rough wording, cleaned up |
+
+</td></tr>
+</table>
+
+<p align="center"><img src="docs/images/ers-prompt.png" alt="AI prompt builder" width="760"></p>
+<p align="center"><i>AI prompt builder: ramble about what you want, get a clean prompt on your clipboard.</i></p>
+
+---
+
+## 💻 Works on any Windows PC
+
+Setup looks at your computer and chooses for you. You can always change it later.
+
+```mermaid
+flowchart TD
+    S{What does<br/>this PC have?} -->|NVIDIA RTX 30-series or newer| P[⭐ Bark Pro<br/>on the graphics card<br/><small>most accurate</small>]
+    S -->|Older NVIDIA card| G[Bark Clean<br/>on the graphics card]
+    S -->|No graphics card,<br/>12 GB+ memory| C[Bark Clean<br/>on the processor]
+    S -->|No graphics card,<br/>under 12 GB| B[Bark 3.0<br/>on the processor<br/><small>smallest</small>]
+```
+
+| Speech model | Size | Best for |
 |---|---|---|
-| For | Executive Reporting Service office staff | CJPaws (nonprofit) |
-| Modes | Dictate · Email · Reply to email · AI prompt builder · Teams message · Meeting notes · To-do list · Job request note · Polish my words | Dictate · Cat story · Continue a story · Adoption profile · Social post · Thank-you note · Email · Fix my writing |
-| Extras | ERS word list (ReporterBase, RB9, Zoho Desk...) | Story library in Documents\Whiskers Stories |
+| Bark 3.0 | 163 MB | Any PC, including older laptops |
+| Bark 3.0 Plus | 180 MB | Better accuracy, still small |
+| Bark 3.0 Clean | ~165 MB | Dictation: leaves out "um" and "uh" |
+| Bark 3.0 Pro | 1.25 GB | Highest accuracy, best with an NVIDIA RTX card |
 
-```
- mic ─▶ Bark 3.0 (GPU if usable, else CPU) ─▶ clean-up ─▶ mode ─▶ type into app / copy / window / story library
-                                               fillers        local writing assistant (Ollama)
-                                               "comma", "new   ─ or a template if it isn't installed
-                                               paragraph"
-                                               "scratch that"
-                                               word list
-```
+- **No graphics card?** No problem. Everything runs on the processor.
+- **Graphics card stops working?** The app switches to the processor by itself.
+- **AI chip (NPU)?** Setup spots it, but Bark can't use NPUs on Windows yet.
 
-## Hardware: adapts, never requires a GPU or NPU
-* **Installer** checks RAM and NVIDIA CUDA (nvidia-smi), shows what it found, and pre-ticks the right model:
-  RTX 30-series+ → Bark Pro on GPU · other NVIDIA → Clean on GPU · no GPU, 12 GB+ → Clean on CPU · otherwise → Bark 3.0 on CPU.
-* CPU-only PCs get the ~200 MB CPU build of PyTorch, not the ~2.5 GB CUDA build. "Use the processor only" forces this.
-* **App** loads on the GPU when it works and silently falls back to the CPU if loading fails; long audio is chunked so memory stays flat; CPU threads leave headroom so the PC stays responsive.
-* NPUs (Intel AI Boost, AMD Ryzen AI) are detected and reported, but Bark has no Windows NPU runtime yet, so they aren't used.
-* Writing assistant model by RAM: 16 GB+ → `llama3.2:3b`, 8 GB+ → `llama3.2:1b`, less → templates only.
+### ⬇ Models window
 
-## Build the installers
-Push a tag `v1.0.0` (or run the workflow manually). GitHub Actions on Windows runs the tests, bundles `uv.exe`, and builds
-`dist/ERS-Dictate-Setup.exe` and `dist/Whiskers-Setup.exe` with Inno Setup.
+Click **⬇ Models** at the top of the app to add, repair or remove speech models and the writing assistant. It opens by itself the first time if no model is installed.
 
-Locally on Windows: put `uv.exe` in `installer\`, then `iscc /DProfile=ers installer\setup.iss`.
+<p align="center"><img src="docs/images/models-window.png" alt="Models window" width="620"></p>
 
-## Install flow: all inside the wizard, no console windows, no admin rights
-1. **Welcome** and **Licence** (Bark CC BY-NC terms).
-2. **Your PC** shows the processor, memory, graphics card, NVIDIA CUDA and NPU it found, plus the recommended model and why.
-3. **Speech models**: tick one or more Bark models (the recommended one is pre-ticked) and choose "Automatic" or "Processor only".
-   A running total shows the download size.
-4. **Writing assistant**: optional Ollama + Llama 3.2 sized to the PC's memory (greyed out under 8 GB).
-5. **Options** (desktop shortcut, start with Windows), then **Ready** with a summary.
-6. **Downloading**: Inno's built-in progress bars for each model and Ollama.
-7. **Setting up**: a progress bar while Python 3.11, the GPU or CPU build of PyTorch, app packages and the writing model are set up in the background.
-8. **Finish**: start the app, or a list of anything that needs another try.
+---
 
-Inside the app, **⬇ Models** adds, repairs or removes Bark models and the writing model with progress bars. It opens by itself on
-first start if no model is installed.
+## ⚙ Settings
 
-## Customising modes
-Each app's modes live in `app/profiles/ers.json` and `app/profiles/whiskers.json`: name, icon, hint, where the result goes
-(`paste`, `copy`, `window`, `save`), the instructions for the writing assistant, and a fallback template. Add or edit modes there;
-no code changes needed.
+Click **⚙ Settings** to change:
+- **Speech model** and **Run on** (Automatic, graphics card or processor)
+- **Hotkey** (default **Ctrl + Alt + Space**)
+- **Microphone**
+- **Word list**: teach it names it gets wrong, one per line, e.g. `reporter base => ReporterBase`
+- Clean-up options (fillers, spoken punctuation, voice commands)
 
-## Licence
-Bark 3.0 weights are **CC BY-NC 4.0** (non-commercial; commercial licences: license@conway.tech). ERS Dictate is set up for internal
-office tasks only, not billed client work. The installer shows these terms before installing.
+---
 
-## Develop
-```
-uv venv --python 3.11 env && uv pip install --python env torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-uv pip install --python env -r requirements.txt
-env\Scripts\python -m app.main --profile whiskers      # runs in demo mode until a Bark model is in %LOCALAPPDATA%\Whiskers\models\<variant>
-python -m pytest tests
-```
+## ❓ Questions
+
+<details><summary><b>Does my voice go to the internet?</b></summary>
+
+No. Speech recognition and the writing assistant both run on your PC. Internet is only used to download models during setup.
+</details>
+
+<details><summary><b>The writing modes give me a template instead of a full email or story.</b></summary>
+
+The writing assistant isn't installed or running. Open **⬇ Models** and download it, or run the installer again and tick **Writing assistant**. It needs at least 8 GB of memory.
+</details>
+
+<details><summary><b>It says "No speech model yet".</b></summary>
+
+Click **⬇ Models** and download the recommended model.
+</details>
+
+<details><summary><b>The hotkey doesn't work.</b></summary>
+
+Another program may already use **Ctrl + Alt + Space**. Choose a different one in **⚙ Settings**, e.g. `<f9>`.
+</details>
+
+<details><summary><b>Where are my stories saved? (Whiskers)</b></summary>
+
+In **Documents\Whiskers Stories**, as plain text files. The **📚 Story library** tab shows them too.
+</details>
+
+<details><summary><b>Can I use this for client transcripts?</b></summary>
+
+No. The Bark speech models are licensed for **non-commercial use** (CC BY-NC 4.0). ERS Dictate is for internal office tasks only, not billed client work. For anything else, a commercial licence is available from license@conway.tech.
+</details>
+
+---
+
+<p align="center"><sub>Speech recognition: Underdog Bark 3.0 by Conway Research (CC BY-NC 4.0), based on NVIDIA Parakeet (CC BY 4.0) · Writing assistant: Ollama + Llama 3.2<br>
+For developers: <a href="docs/DEVELOPING.md">building and customising</a></sub></p>
