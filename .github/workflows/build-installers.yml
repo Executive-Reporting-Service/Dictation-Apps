@@ -1,0 +1,68 @@
+name: Build installers
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Where to build"
+        type: choice
+        options: [self-hosted, github-hosted]
+        default: self-hosted
+
+jobs:
+  build:
+    # ERS org-wide self-hosted Windows runner by default; GitHub's Windows machines if chosen.
+    runs-on: ${{ (github.event.inputs.runner == 'github-hosted') && 'windows-latest' || fromJSON('["self-hosted","Windows"]') }}
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get uv.exe (bundled into the installers; also runs the tests)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-pc-windows-msvc.zip -OutFile "$env:RUNNER_TEMP\uv.zip"
+          Expand-Archive "$env:RUNNER_TEMP\uv.zip" -DestinationPath "$env:RUNNER_TEMP\uv" -Force
+          Copy-Item "$env:RUNNER_TEMP\uv\uv.exe" installer\uv.exe -Force
+
+      - name: Unit tests
+        run: |
+          .\installer\uv.exe run --python 3.11 --with numpy --with pytest -- python -m pytest -q tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Get Inno Setup compiler (per-user, no admin needed)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "$env:RUNNER_TEMP\InnoSetup\ISCC.exe") |
+                  Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-6_4_3/innosetup-6.4.3.exe -OutFile "$env:RUNNER_TEMP\is.exe"
+            Start-Process "$env:RUNNER_TEMP\is.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER',"/DIR=$env:RUNNER_TEMP\InnoSetup" -Wait
+            $iscc = "$env:RUNNER_TEMP\InnoSetup\ISCC.exe"
+          }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          "ISCC=$iscc" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build both installers
+        run: |
+          $ver = if ($env:GITHUB_REF_NAME -like 'v*') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '1.0.0' }
+          & $env:ISCC /DProfile=ers /DAppVersion=$ver installer\setup.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:ISCC /DProfile=whiskers /DAppVersion=$ver installer\setup.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers
+          path: dist/*.exe
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.exe

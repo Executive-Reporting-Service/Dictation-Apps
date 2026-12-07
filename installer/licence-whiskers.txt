@@ -1,0 +1,23 @@
+Whiskers - from CJPaws
+
+ABOUT THE SPEECH MODELS (please read)
+
+Whiskers uses Underdog Bark 3.0 speech-recognition models by Conway Research
+(loyal.ai), downloaded from Hugging Face during setup.
+
+Those models are licensed CC BY-NC 4.0 (Attribution-NonCommercial 4.0): free
+for non-commercial use, such as CJPaws' nonprofit work, personal use and
+storytelling. Do not sell Whiskers or the stories/transcripts it produces as a
+commercial product without a commercial licence from Conway Research
+(license@conway.tech).
+
+Bark 3.0 is derived from NVIDIA parakeet-tdt-0.6b-v3 (CC BY 4.0). Attribution
+is in each model's NOTICE file, installed alongside the model.
+
+The optional story builder / writing assistant uses Ollama (MIT licence) and
+Meta Llama 3.2 models (Llama 3.2 Community Licence).
+
+Everything runs on this computer. Your voice and stories are not sent to any
+cloud service.
+
+By clicking "I accept" you confirm you have read these terms.

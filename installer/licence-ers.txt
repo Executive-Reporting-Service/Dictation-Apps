@@ -1,0 +1,27 @@
+ERS Dictate - for internal office use at Executive Reporting Service
+
+ABOUT THE SPEECH MODELS (please read)
+
+ERS Dictate uses Underdog Bark 3.0 speech-recognition models by Conway Research
+(loyal.ai), downloaded from Hugging Face during setup.
+
+Those models are licensed CC BY-NC 4.0 (Attribution-NonCommercial 4.0).
+Non-commercial means they may not be used primarily for commercial advantage or
+monetary compensation. ERS Dictate is configured for internal office tasks
+(emails, notes, to-do lists, prompt drafting). It must NOT be used to produce
+transcripts or other work that is sold or billed to clients.
+
+Whether internal use at a for-profit company counts as "non-commercial" is a
+grey area. For certainty, or for any client-facing use, obtain a commercial
+licence from Conway Research: license@conway.tech
+
+Bark 3.0 is derived from NVIDIA parakeet-tdt-0.6b-v3 (CC BY 4.0). Attribution
+is in each model's NOTICE file, installed alongside the model.
+
+The optional local writing assistant uses Ollama (MIT licence) and Meta Llama
+3.2 models (Llama 3.2 Community Licence).
+
+Everything runs on this computer. Audio and text are not sent to any cloud
+service.
+
+By clicking "I accept" you confirm you have read these terms.
