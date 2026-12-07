@@ -107,7 +107,7 @@ var
 
 { ---------------------------------------------------------------- helpers }
 function WmiQuery(const Query, Prop: String): String;
-var Locator, Service, Items, Item: Variant; I: Integer;
+var Locator, Service, Items, Item, V: Variant; I: Integer; S: String;
 begin
   Result := '';
   try
@@ -117,8 +117,11 @@ begin
     for I := 0 to Items.Count - 1 do
     begin
       Item := Items.ItemIndex(I);
+      V := Item.Properties_.Item(Prop).Value;
+      if VarIsNull(V) or VarIsEmpty(V) then Continue;
+      S := V;
       if Result <> '' then Result := Result + ', ';
-      Result := Result + Trim(VarToStr(Item.Properties_.Item(Prop).Value));
+      Result := Result + Trim(S);
     end;
   except
     Result := '';
@@ -223,7 +226,8 @@ begin
   MB := 350 + TorchMB;   { python + app packages + PyTorch }
   for I := 0 to NV - 1 do
     if ModelList.Checked[I] then MB := MB + VMB[I];
-  if (AsstCheck <> nil) and AsstCheck.Checked then MB := MB + 1500;
+  if AsstCheck <> nil then
+    if AsstCheck.Checked then MB := MB + 1500;
   TotalLabel.Caption := Format('Estimated download: about %.1f GB', [MB / 1000.0]);
 end;
 
